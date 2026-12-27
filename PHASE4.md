@@ -63,7 +63,7 @@ Use Python 3.12 and Node 22.12+ with npm. The existing backend requirements incl
 In a fresh PowerShell window inside the review folder, avoid inheriting external integrations or a live catalog. The variables below affect only this process and its children. Use a fresh review folder without an existing `.env`. The app automatically loads a project `.env` if present.
 
 ```powershell
-Remove-Item Env:OPENAI_API_KEY, Env:DATABASE_URL, Env:REDIS_URL -ErrorAction SilentlyContinue
+Remove-Item Env:OPENAI_API_KEY, Env:GROQ_API_KEY, Env:DATABASE_URL, Env:REDIS_URL -ErrorAction SilentlyContinue
 $env:DATAPILOT_HOME = Join-Path $PWD.Path ".datapilot"
 py -3.12 -m venv .venv2
 if ($LASTEXITCODE -ne 0) { throw "Install Python 3.12 with the Windows launcher." }
@@ -118,14 +118,14 @@ Optional Chromium checks use an isolated loopback server and synthetic fixtures.
 
 ## 6. Optional AI and data disclosure
 
-For a real request, use a local, ignored `.env` in the project root. Keep any existing values. First verify `git check-ignore .env`. Edit the file locally and set `OPENAI_API_KEY`. Optionally set `OPENAI_MODEL` to a model in your account that supports Responses and structured JSON. The default is `gpt-4.1-mini`. Restart the loopback server. Keep the key out of browser code, prompts, screenshots, Git and support logs.
+For a real Phase 4 request, use a local, ignored `.env` in the project root. Keep any existing values and first verify `git check-ignore .env`. Set `GROQ_API_KEY` locally and optionally set `GROQ_MODEL` to a Groq model supporting Responses and structured JSON; the default is `openai/gpt-oss-20b`. Restart the loopback server. Keep the key out of browser code, prompts, screenshots, Git and support logs. Phase 2 cleaning and Phase 3 EDA also use `GROQ_API_KEY`.
 
 1. Ask a question such as “Which two regions have the highest total sales for Home orders?”
-2. **Review OpenAI request** prepares the exact JSON locally. Inspect the question, all selected column names and base types, model, instructions and response schema. Names and values typed into the question can be sensitive. Cancel if anything should stay local.
-3. **Send once to OpenAI** authorizes one request to `https://api.openai.com/v1/responses`. The server adds its authorization header. Normal network metadata accompanies the call. No saved rows, samples, results, previous turns, filenames, dataset IDs or paths are automatically added. The body requests `store=false`. Provider terms and retention policies still apply and charges are possible. There is no automatic retry or alternate provider.
+2. **Review Groq request** prepares the exact JSON locally. Inspect the question, all selected column names and base types, model, instructions and response schema. Names and values typed into the question can be sensitive. Cancel if anything should stay local.
+3. **Send once to Groq** authorizes one request to `https://api.groq.com/openai/v1/responses`. The server adds its authorization header. Normal network metadata accompanies the call. No saved rows, samples, results, previous turns, filenames, dataset IDs or paths are automatically added. Groq Responses does not support the `store` option; provider terms and retention policies apply and charges are possible. There is no automatic retry or alternate provider.
 4. The response is an untrusted structured plan. Review the locally compiled SQL, parameter order, grouping and limit. Only **Approve & run locally** starts the worker. Verify the interpretation since a valid plan may answer the wrong question. Results remain local. A fresh request needs fresh consent and approval.
 
-**API compatibility.** The old `POST /api/ai/{key}` now aliases the disclosure step. It can no longer contact OpenAI or return an immediate calculation. Existing direct clients must use the sequence below. Phase 2 AI advice now requires `{"consent":true}` for each call and discloses field names, types, flags and aggregate counts. Phase 3 retains its own opt-in chart suggestions. Classic and manual Explore tools remain separate.
+**API compatibility.** The old `POST /api/ai/{key}` now aliases the disclosure step. It can no longer contact Groq or return an immediate calculation. Existing direct clients must use the sequence below. Phase 2 AI advice now requires `{"consent":true}` for each call and discloses field names, types, flags and aggregate counts. Phase 3 retains its own opt-in chart suggestions. Classic and manual Explore tools remain separate.
 
 All Studio requests use the existing `X-DataPilot: local` header. Under `POST /api/chat/{key}/` the suffixes are as follows.
 

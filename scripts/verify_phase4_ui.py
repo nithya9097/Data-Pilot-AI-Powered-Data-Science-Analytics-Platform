@@ -22,8 +22,8 @@ def check():
             DATAPILOT_HOME=folder,
             DATABASE_URL="",
             REDIS_URL="",
-            OPENAI_API_KEY="mock-only",
-            OPENAI_MODEL="test-planner",
+            GROQ_API_KEY="mock-only",
+            GROQ_MODEL="test-planner",
         )
         server = subprocess.Popen(
             [
@@ -87,15 +87,15 @@ uvicorn.run(app,host="127.0.0.1",port=int(sys.argv[1]),log_level="warning")
                 page.locator(".p4-answer").get_by_text("159750000").wait_for()
                 assert calls("execute") == 1 and not calls("generate")
                 question.fill("Top two regions by sales?")
-                click("Review OpenAI request")
+                click("Review Groq request")
                 disclosure = page.locator("article")
                 assert "Top two regions" in disclosure.inner_text()
                 assert "159750000" not in disclosure.inner_text()
                 assert "mock-only" not in disclosure.inner_text()
                 assert not calls("generate")
                 click("Cancel")
-                click("Review OpenAI request")
-                click("Send once to OpenAI")
+                click("Review Groq request")
+                click("Send once to Groq")
                 assert "LIMIT 2" in statement.inner_text()
                 assert calls("generate") == 1 and calls("execute") == 1
                 page.set_viewport_size({"width": 390, "height": 844})

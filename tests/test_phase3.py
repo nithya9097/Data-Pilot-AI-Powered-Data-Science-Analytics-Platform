@@ -24,7 +24,7 @@ class EdaTests(unittest.TestCase):
         self.enterContext(
             patch.multiple(store, HOME=self.home, db=db, check_space=lambda: None)
         )
-        self.enterContext(patch.dict(os.environ, OPENAI_API_KEY="", REDIS_URL=""))
+        self.enterContext(patch.dict(os.environ, GROQ_API_KEY="", REDIS_URL=""))
         self.client = self.enterContext(
             TestClient(app, headers={"X-DataPilot": "local"})
         )
@@ -182,7 +182,7 @@ class EdaTests(unittest.TestCase):
         body = {"consent": True, "page": 0}
         self.assertEqual(self.client.post(url, json=body).status_code, 409)
         with (
-            patch.dict(os.environ, OPENAI_API_KEY="fake-key"),
+            patch.dict(os.environ, GROQ_API_KEY="fake-key"),
             patch("backend.eda.httpx.Client") as mock,
         ):
             p = self.get(key)
@@ -217,7 +217,8 @@ class EdaTests(unittest.TestCase):
                 key,
             ):
                 self.assertNotIn(name, json.dumps(sent))
-            self.assertFalse(sent["store"])
+            self.assertNotIn("store", sent)
+            self.assertEqual(post.call_args.args[0], "https://api.groq.com/openai/v1/responses")
             for obj in (
                 dict(choice=-1, why="bad"),
                 dict(choice=0, why="bad", sql="x"),

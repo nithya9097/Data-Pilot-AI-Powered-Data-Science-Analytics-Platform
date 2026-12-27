@@ -35,7 +35,7 @@ type Answer = {
   total: number | null;
   points: Point[];
 };
-type Status = { catalog: string; ai: boolean; redis: string };
+type Status = { catalog: string; ai: boolean; chat_ai: boolean; redis: string };
 type Live = {
   updated: number;
   stations: number;
@@ -306,7 +306,7 @@ function Analysis({ d, openChat }: { d: Dataset; openChat: () => void }) {
             <Send /> Open chat
           </button>
           <p>
-            Local mode works offline. Each optional OpenAI request needs your
+            Local mode works offline. Each optional Groq request needs your
             consent.
           </p>
         </section>
@@ -533,7 +533,7 @@ function App() {
                   </button>
                 </div>
                 {chat ? (
-                  <Chat key={id} d={d} api={api} ai={!!status?.ai} />
+                  <Chat key={id} d={d} api={api} ai={!!status?.chat_ai} />
                 ) : eda ? (
                   <Eda key={id} id={id} api={api} ai={!!status?.ai} />
                 ) : cleaning ? (

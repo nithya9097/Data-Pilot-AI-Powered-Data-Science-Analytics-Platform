@@ -69,7 +69,7 @@
 │   │   ├── validation_agent.py
 │   │   └── report_agent.py
 │   ├── providers/
-│   │   ├── openai_provider.py
+│   │   ├── groq_provider.py
 │   │   ├── gemini_provider.py
 │   │   └── ollama_provider.py
 │   ├── prompts/

@@ -320,9 +320,9 @@ class OptIn(BaseModel):
 def suggest(key: str, request: OptIn):
     if not request.consent:
         raise HTTPException(403, "Explicit consent required for this request.")
-    secret = os.getenv("OPENAI_API_KEY")
+    secret = os.getenv("GROQ_API_KEY")
     if not secret:
-        raise HTTPException(409, "OpenAI is disabled. Local charts remain available.")
+        raise HTTPException(409, "Groq is disabled. Local charts remain available.")
     with store.engine() as con:
         result = summarize(con, key, request.page)
     if not result["analyzed"]:
@@ -338,11 +338,10 @@ def suggest(key: str, request: OptIn):
         "additionalProperties": False,
     }
     body = {
-        "model": os.getenv("OPENAI_MODEL") or "gpt-4.1-mini",
-        "store": False,
+        "model": os.getenv("GROQ_MODEL") or "openai/gpt-oss-20b",
         "instructions": "Choose a useful chart from the zero-based charts array. Explain briefly using only these counts and types. Fields are zero-based. Do not claim causes or invent values. No code.",
         "input": json.dumps(payload),
-        "max_output_tokens": 450,
+        "max_output_tokens": 1200,
         "text": {
             "format": {
                 "type": "json_schema",
@@ -357,7 +356,7 @@ def suggest(key: str, request: OptIn):
             timeout=30, trust_env=False, follow_redirects=False
         ) as client:
             r = client.post(
-                "https://api.openai.com/v1/responses",
+                "https://api.groq.com/openai/v1/responses",
                 headers={"Authorization": "Bearer " + secret},
                 json=body,
             )
@@ -388,5 +387,5 @@ def suggest(key: str, request: OptIn):
         AttributeError,
     ):
         raise HTTPException(
-            502, "No valid OpenAI recommendation. Local charts remain available."
+            502, "No valid Groq recommendation. Local charts remain available."
         )

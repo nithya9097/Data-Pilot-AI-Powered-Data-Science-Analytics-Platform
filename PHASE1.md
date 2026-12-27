@@ -50,11 +50,9 @@ Set-Location ..
 
 Rebuild the frontend after editing TypeScript. For a different port, run `.\.venv2\Scripts\python.exe -m uvicorn backend.main:app --port 8776` and visit http://127.0.0.1:8776/studio/. On Linux use python3.12 -m venv .venv2 and .venv2/bin/python.
 
-## Optional OpenAI connection
+## Optional Groq connection
 
-Copy .env.example to .env only if .env does not exist. Edit .env locally and set OPENAI_API_KEY to your own project key. Select a Responses API model that supports strict JSON Schema in OPENAI_MODEL. Restart the server. The key stays in the Python service. Do not paste it in chat, use a frontend variable or commit .env. API billing is separate from ChatGPT.
-
-Try "What are total sales by region?" with the synthetic demo. The API receives the question and field names and types. Check them for confidential content first. Only click Ask OpenAI when you intend to send these. DuckDB calculates the result from an allowlisted plan. Check the operation and fields in the controls. The preview supports count, sum, mean, min and max with one optional grouping. AI can misread a request. Filters, joins, multi-step agents and arbitrary SQL are outside this version. Local controls require no API key. A configured key enables the button but does not verify account access.
+For setup and privacy details, see PHASE4.md. Optional requests use GROQ_API_KEY and GROQ_MODEL in the local backend. Review the disclosed data and authorize each request; provider terms and retention policies apply. Local controls need no API key.
 
 ## Storage and laptop limits
 
@@ -75,4 +73,4 @@ SQLite is the default. PostgreSQL is an alternative metadata catalog. Redis only
 
 ## Verification and scope
 
-The release was exercised on Linux with Python 3.12 and Chromium. Hosting, native Windows launch, optional Compose services and a billed OpenAI call were not tested. The OpenAI adapter uses simulated responses in the tests. The next useful engineering step is persisted cleaning recipes and out-of-sample evaluation for the large-data workflow.
+The original Phase 1 release was exercised on Linux with Python 3.12 and Chromium. Hosting, native Windows launch, optional Compose services and a billed OpenAI call were not tested. The OpenAI adapter uses simulated responses in the tests. The next useful engineering step is persisted cleaning recipes and out-of-sample evaluation for the large-data workflow.

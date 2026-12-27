@@ -33,8 +33,8 @@ class ChatTests(unittest.TestCase):
         self.enterContext(
             patch.dict(
                 os.environ,
-                OPENAI_API_KEY="fake-private-key",
-                OPENAI_MODEL="fake-model",
+                GROQ_API_KEY="fake-private-key",
+                GROQ_MODEL="fake-model",
                 REDIS_URL="",
             )
         )
@@ -85,7 +85,7 @@ class ChatTests(unittest.TestCase):
         )
 
     def test_local_full_aggregate_and_scope(self):
-        with patch.dict(os.environ, OPENAI_API_KEY=""):
+        with patch.dict(os.environ, GROQ_API_KEY=""):
             self.call("disclose", dict(text="count rows"), 409)
             r = self.local("What are total sales by region?")
             self.assertEqual(r["params"], [])
@@ -132,7 +132,7 @@ class ChatTests(unittest.TestCase):
         self.assertFalse(self.client.call_args.kwargs["trust_env"])
         payload = self.post.call_args.kwargs["json"]
         self.assertEqual(d["payload"], payload)
-        self.assertFalse(payload["store"])
+        self.assertNotIn("store", payload)
         self.assertEqual(
             json.loads(payload["input"]),
             {
@@ -327,7 +327,7 @@ class ChatTests(unittest.TestCase):
             run.return_value.stdout = b'{"rows":[],"clipped":false}'
             self.execute(r)
             kwargs = run.call_args.kwargs
-            self.assertNotIn("OPENAI_API_KEY", kwargs["env"])
+            self.assertTrue({"GROQ_API_KEY", "OPENAI_API_KEY"}.isdisjoint(kwargs["env"]))
             self.assertNotIn("DATABASE_URL", kwargs["env"])
             self.assertEqual(kwargs["timeout"], 8)
             job = json.loads(kwargs["input"])

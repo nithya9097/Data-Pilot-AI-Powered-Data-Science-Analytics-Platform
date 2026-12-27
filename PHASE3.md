@@ -66,7 +66,7 @@ Use 64-bit Python 3.12, Git, Node 22.12+ or 24, npm and the existing Phase 2 req
 
 ```powershell
 $env:DATAPILOT_HOME = Join-Path (Get-Location) '.datapilot'
-Remove-Item Env:DATABASE_URL, Env:REDIS_URL, Env:OPENAI_API_KEY -ErrorAction SilentlyContinue
+Remove-Item Env:DATABASE_URL, Env:REDIS_URL, Env:GROQ_API_KEY -ErrorAction SilentlyContinue
 py -3.12 -m venv .venv2
 .\.venv2\Scripts\python.exe -m pip install -r backend\requirements.txt
 if ($LASTEXITCODE -ne 0) { throw "Python setup failed." }
@@ -120,8 +120,8 @@ The existing Phase 2 browser script must reference the fixture path in your own 
 
 All EDA views, summaries and JSON downloads work offline after setup. The earlier Live feed tab and earlier AI features retain their existing separate network behavior. The EDA tab makes no automatic remote request.
 
-To try the optional chart selector, configure OPENAI_API_KEY and a compatible OPENAI_MODEL privately in the backend environment and restart. Keep the key out of Git and the browser. Expand **Optional OpenAI chart selection**. Review the displayed data and authorize a single request. The API rejects missing or false consent.
+To try the optional chart selector, configure GROQ_API_KEY and a compatible GROQ_MODEL privately in the backend environment and restart. Keep the key out of Git and the browser. Expand **Optional Groq chart selection**. Review the displayed data and authorize a single request. The API rejects missing or false consent.
 
-The request sends OpenAI the row and sample counts, ordered field kinds and counts of used, distinct and missing observations, candidate chart types and numeric field indices, and rounded strongest absolute correlation if available. The request also includes the configured model name, fixed instructions, output schema, storage preference and authentication. No row content, category labels, filenames, dataset IDs, local paths, field names or raw scatter points are included. Aggregates can still be sensitive and requests can incur costs.
+The request sends Groq the row and sample counts, ordered field kinds and counts of used, distinct and missing observations, candidate chart types and numeric field indices, and rounded strongest absolute correlation if available. The request also includes the configured model name, fixed instructions, output schema, authentication. No row content, category labels, filenames, dataset IDs, local paths, field names or raw scatter points are included. Aggregates can still be sensitive and requests can incur costs.
 
 The response can select only an existing candidate index and provide a short textual explanation. The explanation is untrusted display text. It never becomes code or SQL. AI wording and choices can vary. Failed or malformed responses leave local analysis available.

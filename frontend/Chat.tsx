@@ -156,12 +156,12 @@ export default function Chat({ d, api, ai }: Props) {
   }
   function consent() {
     if (!disclose) return;
-    run("Waiting for a plan from OpenAI…", async () => {
+    run("Waiting for a plan from Groq…", async () => {
       const next = await api(route + "generate", {
         token: disclose.token,
         consent: true,
       });
-      setOrigin("OpenAI");
+      setOrigin("Groq");
       show(undefined);
       preview(next);
     });
@@ -236,13 +236,13 @@ export default function Chat({ d, api, ai }: Props) {
               onClick={() => draft(true)}
             >
               <Sparkles />
-              Review OpenAI request
+              Review Groq request
             </button>
           </div>
         )}
         {!ai && (
           <p>
-            OpenAI is off. Set OPENAI_API_KEY on the server and restart to
+            Groq is off. Set GROQ_API_KEY on the server and restart to
             enable the optional planner.
           </p>
         )}
@@ -251,12 +251,12 @@ export default function Chat({ d, api, ai }: Props) {
             <h2>Review what leaves this device</h2>
             <p>
               Sending once shares your question, including any values you typed,
-              plus all column names and types with OpenAI. Names may be
+              plus all column names and types with Groq. Names may be
               sensitive. No sample rows, previous answers, filenames or dataset
               IDs are added. Charges may apply.
             </p>
             <p>
-              {disclose.endpoint} · {disclose.payload.model} · store disabled
+              {disclose.endpoint} · {disclose.payload.model} · Groq retention policy applies
             </p>
             <pre>
               {JSON.stringify(JSON.parse(disclose.payload.input), null, 2)}
@@ -271,7 +271,7 @@ export default function Chat({ d, api, ai }: Props) {
             </p>
             <div className="row">
               <button className="primary" disabled={!!busy} onClick={consent}>
-                Send once to OpenAI
+                Send once to Groq
               </button>
               <button disabled={!!busy} onClick={reset}>
                 Cancel

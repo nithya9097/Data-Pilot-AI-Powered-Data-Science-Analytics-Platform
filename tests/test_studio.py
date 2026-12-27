@@ -23,7 +23,7 @@ class TestStudio(unittest.TestCase):
         self.enterContext(
             patch.multiple(store, HOME=root, db=engine, check_space=lambda: None)
         )
-        self.enterContext(patch.dict(os.environ, OPENAI_API_KEY="", REDIS_URL=""))
+        self.enterContext(patch.dict(os.environ, GROQ_API_KEY="", REDIS_URL=""))
         self.client = self.enterContext(
             TestClient(app, headers={"X-DataPilot": "local"})
         )
@@ -90,7 +90,7 @@ class TestStudio(unittest.TestCase):
 
     def test_plan(self):
         with (
-            patch.dict(os.environ, OPENAI_API_KEY="dummy"),
+            patch.dict(os.environ, GROQ_API_KEY="dummy"),
             patch("backend.chat.request_plan") as call,
         ):
             resp = self.client.post(

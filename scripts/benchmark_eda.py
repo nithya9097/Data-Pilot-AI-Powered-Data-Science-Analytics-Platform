@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 def main():
     with tempfile.TemporaryDirectory(dir=Path.cwd()) as temp:
         os.environ.update(
-            DATAPILOT_HOME=temp, DATABASE_URL="", REDIS_URL="", OPENAI_API_KEY=""
+            DATAPILOT_HOME=temp, DATABASE_URL="", REDIS_URL="", GROQ_API_KEY=""
         )
         from backend import eda, store
 

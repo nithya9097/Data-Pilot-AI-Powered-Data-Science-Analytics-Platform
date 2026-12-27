@@ -22,7 +22,7 @@ def check():
             DATAPILOT_HOME=folder,
             DATABASE_URL="",
             REDIS_URL="",
-            OPENAI_API_KEY="",
+            GROQ_API_KEY="",
         )
         server = subprocess.Popen(
             [

@@ -9,7 +9,7 @@ import httpx
 
 with tempfile.TemporaryDirectory(dir=Path.cwd()) as d:
     os.environ["DATAPILOT_HOME"] = d
-    os.environ.update(DATABASE_URL="", REDIS_URL="", OPENAI_API_KEY="")
+    os.environ.update(DATABASE_URL="", REDIS_URL="", GROQ_API_KEY="")
     p = subprocess.Popen(
         [
             sys.executable,

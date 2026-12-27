@@ -76,7 +76,7 @@ def status():
         except Exception:
             state = "offline"
     return dict(
-        catalog=store.db.dialect.name, ai=bool(os.getenv("OPENAI_API_KEY")), redis=state
+        catalog=store.db.dialect.name, ai=bool(os.getenv("GROQ_API_KEY")), chat_ai=bool(os.getenv("GROQ_API_KEY")), redis=state
     )
 
 

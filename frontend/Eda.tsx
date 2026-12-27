@@ -713,10 +713,10 @@ function Dashboard({
           <section>
             <details>
               <summary>
-                <Sparkles /> Optional OpenAI chart selection
+                <Sparkles /> Optional Groq chart selection
               </summary>
               <p>
-                This sends the following aggregate data to OpenAI with
+                Provider terms and retention policies apply. This sends the following aggregate data to Groq with
                 chart-selection instructions. It includes row counts, field
                 types and counts, chart indices and the strongest absolute
                 correlation. No field names, labels, file paths or rows are
@@ -732,7 +732,7 @@ function Dashboard({
                       disabled={loading}
                       onChange={(e) => accept(e.target.checked)}
                     />{" "}
-                    Allow this one request to OpenAI
+                    Allow this one request to Groq
                   </label>
                   <button
                     className="primary"
@@ -746,7 +746,7 @@ function Dashboard({
                 </>
               ) : (
                 <p>
-                  No key configured. Set OPENAI_API_KEY in your local backend
+                  No key configured. Set GROQ_API_KEY in your local backend
                   environment only if you want this option.
                 </p>
               )}

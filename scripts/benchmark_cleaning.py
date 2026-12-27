@@ -13,7 +13,7 @@ from fastapi.testclient import TestClient
 def benchmark():
     with tempfile.TemporaryDirectory(dir=Path.cwd()) as d:
         os.environ.update(
-            DATAPILOT_HOME=d, DATABASE_URL="", REDIS_URL="", OPENAI_API_KEY=""
+            DATAPILOT_HOME=d, DATABASE_URL="", REDIS_URL="", GROQ_API_KEY=""
         )
         from backend import phase2, store
         from backend.main import app

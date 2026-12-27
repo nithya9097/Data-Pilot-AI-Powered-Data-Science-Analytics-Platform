@@ -27,7 +27,7 @@ class Cleaning(unittest.TestCase):
             patch.multiple(store, HOME=self.home, db=db, check_space=lambda: None)
         )
         self.enterContext(patch.multiple(phase2, drafts={}, tickets={}))
-        self.enterContext(patch.dict(os.environ, OPENAI_API_KEY="", REDIS_URL=""))
+        self.enterContext(patch.dict(os.environ, GROQ_API_KEY="", REDIS_URL=""))
         # Create the Phase 1 catalog and data before migration 002.
         store.migrate()
         self.root = store.ingest(
@@ -205,7 +205,7 @@ class Cleaning(unittest.TestCase):
     def test_advice_privacy(self):
         self.post(self.root, "advice", {"consent": True}, 409)
         with (
-            patch.dict(os.environ, OPENAI_API_KEY="fake-key"),
+            patch.dict(os.environ, GROQ_API_KEY="fake-key"),
             patch("backend.phase2.httpx.post") as call,
         ):
             call.return_value.json.return_value = {
@@ -224,7 +224,8 @@ class Cleaning(unittest.TestCase):
             self.assertNotIn("sample", payload)
             self.assertNotIn("South", str(payload))
             self.assertNotIn("R10001", str(payload))
-            self.assertFalse(call.call_args.kwargs["json"]["store"])
+            self.assertNotIn("store", call.call_args.kwargs["json"])
+            self.assertEqual(call.call_args.args[0], "https://api.groq.com/openai/v1/responses")
             call.return_value.json.return_value = {}
             self.post(self.root, "advice", {"consent": True}, 502)
 

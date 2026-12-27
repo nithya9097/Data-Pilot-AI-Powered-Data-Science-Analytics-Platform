@@ -377,9 +377,9 @@ export default function Cleaning({ id, ai, api, choose, saved }: Props) {
                 disabled={!ai || !!busy}
                 onClick={() =>
                   window.confirm(
-                    "Send column names, types, flags and aggregate counts to OpenAI once for cleaning advice? Charges may apply.",
+                    "Send column names, types, flags and aggregate counts to Groq once for cleaning advice? Provider terms and retention policies apply. Charges may apply.",
                   ) &&
-                  work("Asking OpenAI…", async () =>
+                  work("Asking Groq…", async () =>
                     tips((await api(route + "advice", { consent: true })).text),
                   )
                 }
@@ -399,8 +399,8 @@ export default function Cleaning({ id, ai, api, choose, saved }: Props) {
             </ul>
             <p>
               {ai
-                ? "Optional AI advice sends column names, types and aggregate counts to OpenAI. Charges may apply. Advice is read-only."
-                : "Local checks are active. Set OPENAI_API_KEY locally to enable optional AI advice."}
+                ? "Optional AI advice sends column names, types and aggregate counts to Groq. Provider terms and retention policies apply. Charges may apply. Advice is read-only."
+                : "Local checks are active. Set GROQ_API_KEY locally to enable optional AI advice."}
             </p>
             {advice && <div className="p2ai">{advice}</div>}
           </section>
