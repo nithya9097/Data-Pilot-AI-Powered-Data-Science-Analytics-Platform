@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+*.log
+.env
+*.csv
+!examples/retail_orders.csv
+*.xlsx
+*.joblib
+*.pkl
+.DS_Store

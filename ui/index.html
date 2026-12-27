@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DataPilot AI · Local workspace</title><link rel="stylesheet" href="/ui/style.css">
+<script defer src="/ui/app.js"></script></head>
+<body>
+<aside>
+<div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M2 14L34 3 21 34 16 21Z" fill="#997aff"/><path d="M2 14L34 3 12 18Z" fill="#d0c3ff"/><path d="M12 18L34 3 16 21 12 28Z" fill="#6244ed"/></svg> DataPilot <span>AI</span></div>
+<small>WORKSPACE</small>
+<nav id="nav"></nav>
+<footer><i></i> Local workspace<div>Runs on this computer</div></footer>
+</aside>
+<main>
+<header><div id="crumb">Analysis workspace</div><div class="flex"><button id="load">Import CSV</button><button id="download" class="primary">Export CSV</button></div></header>
+<input type="file" accept=".csv,text/csv" id="file" hidden>
+<article>
+<div id="intro"></div>
+<div id="view"></div>
+</article>
+</main>
+<div id="notice" role="alert" hidden></div>
+<dialog id="upload">
+<div class="row"><h2>Import a dataset</h2><button id="close">Close</button></div>
+<p>Use a comma-separated UTF-8 file with column headers. Up to 8 MiB, 50,000 rows, 80 fields and 500,000 cells.</p>
+<button id="choose" class="primary">Choose CSV file</button> <button id="sample">Load retail example</button>
+<p>Importing replaces this view. Export any changes first. Refreshing the page opens the sample again.</p>
+</dialog>
+</body></html>
