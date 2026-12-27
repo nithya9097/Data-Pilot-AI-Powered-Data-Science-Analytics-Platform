@@ -1,5 +1,7 @@
 # DataPilot AI
 
+**V2 preview** · [Phase 1 installation and Git guide](PHASE1.md). Run Start_DataPilot_v2.bat to explore the persistent dataset studio or open the live Citi Bike dashboard. The instructions below cover Classic v1.
+
 A local Python project for exploring a CSV, cleaning a working copy, asking numerical questions and comparing machine learning models. The example asks whether a retailer can anticipate returns after an order is delivered.
 
 ## Windows quick start
@@ -15,13 +17,13 @@ For manual setup in PowerShell, open the extracted folder in VS Code and choose 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install --upgrade pip
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe app.py
+.\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt
+.\.venv\Scripts\python.exe -m backend.app.main
 ```
 
-This avoids PowerShell activation and keeps the packages separate from Anaconda. If a package fails to install on a newer Python version, install 64-bit Python 3.12 alongside it and use a fresh project folder. Use `py -3.12 -m venv .venv` for the first command. If port 8765 is busy, close the earlier server or use `.\.venv\Scripts\python.exe -m uvicorn app:app --port 8767` and open http://127.0.0.1:8767.
+This avoids PowerShell activation and keeps the packages separate from Anaconda. If a package fails to install on a newer Python version, install 64-bit Python 3.12 alongside it and use a fresh project folder. Use `py -3.12 -m venv .venv` for the first command. If port 8765 is busy, close the earlier server or use `.\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --port 8767` and open http://127.0.0.1:8767.
 
-On Linux or macOS run `python3 -m venv .venv`, then `.venv/bin/python -m pip install -r requirements.txt` and `.venv/bin/python app.py`.
+On Linux or macOS run `python3 -m venv .venv`, then `.venv/bin/python -m pip install -r backend/requirements.txt` and `.venv/bin/python -m backend.app.main`.
 
 ## A ten-minute walkthrough
 
@@ -52,20 +54,23 @@ On Linux or macOS run `python3 -m venv .venv`, then `.venv/bin/python -m pip ins
 
 ## Code map
 
+The files below implement the current local app. Other directories are placeholders for the proposed layout, not implemented services. The synthetic sample is in data/sample/retail_orders.csv.
+
 | File | Responsibility |
 |---|---|
-| app.py | FastAPI routes, local launcher and in-memory CSV sessions |
-| analysis.py | Parsing, profiling, reversible transformations, aggregations and exports |
-| questions.py | Rule-based queries and optional constrained Ollama plans |
-| models.py | Train/test split, feature processing, baselines and model evaluation |
-| ui/ | Dashboard markup, styling, charts and user interactions |
-| examples/generate.py | Reproducible generator for the bundled synthetic retail dataset |
-| tests/test_app.py | Nine automated checks for the API and analysis logic |
+| backend/app/main.py | FastAPI routes, local launcher and in-memory CSV sessions |
+| backend/app/services/analysis.py | Parsing, profiling, reversible transformations, aggregations and exports |
+| backend/app/services/questions.py | Rule-based queries and optional constrained Ollama plans |
+| backend/app/services/models.py | Train/test split, feature processing, baselines and model evaluation |
+| frontend/public/ | Dashboard markup, styling, charts and user interactions |
+| scripts/generate.py | Reproducible generator for the bundled synthetic retail dataset |
+| tests/integration/test_app.py | Nine automated checks for the API and analysis logic |
+| tests/integration/test_layout.py | Dashboard and static asset smoke check |
 
 Run the tests from the project directory using the same virtual environment.
 
 ```powershell
-.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe -m unittest discover -s tests/integration -v
 ```
 
 ## Next engineering milestones
@@ -76,3 +81,7 @@ Run the tests from the project directory using the same virtual environment.
 4. Track reproducible runs, add a read-only database connector and generate a downloadable analysis report.
 
 The current version supports interactive local analysis. Autonomous multi-agent orchestration, live database connectors and production deployment remain future work.
+
+## Column profile
+
+Data quality reports missing counts and percentages. Numeric columns also show min, Q1, median, mean, Q3, max and 1.5-IQR flag counts. Quartiles use pandas' default linear interpolation; flags do not remove values. Blank or nonnumeric columns omit numeric statistics. Scroll the table horizontally to see all columns.

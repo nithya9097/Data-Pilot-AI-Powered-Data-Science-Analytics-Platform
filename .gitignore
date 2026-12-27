@@ -4,8 +4,19 @@ __pycache__/
 *.log
 .env
 *.csv
-!examples/retail_orders.csv
+!data/sample/retail_orders.csv
 *.xlsx
 *.joblib
 *.pkl
 .DS_Store
+
+# DataPilot 2 local state
+.venv2/
+.env.*
+!.env.example
+.datapilot/
+*.parquet
+*.duckdb*
+*.sqlite*
+frontend/node_modules/
+frontend/dist/

@@ -1,0 +1,23 @@
+name: datapilot-local
+services:
+  postgres:
+    image: postgres:16-alpine
+    ports: ["127.0.0.1:55432:5432"]
+    environment:
+      POSTGRES_DB: datapilot
+      POSTGRES_USER: datapilot
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env first}
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    mem_limit: 384m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U datapilot -d datapilot"]
+      interval: 10s
+      timeout: 4s
+      retries: 5
+  redis:
+    image: redis:7-alpine
+    ports: ["127.0.0.1:56379:6379"]
+    command: ["redis-server","--maxmemory","64mb","--maxmemory-policy","allkeys-lru","--save",""]
+    mem_limit: 128m
+volumes:
+  pgdata:

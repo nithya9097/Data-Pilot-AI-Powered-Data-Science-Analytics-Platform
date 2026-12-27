@@ -1,0 +1,155 @@
+﻿DataPilot-AI/
+│
+├── frontend/
+│   ├── public/
+│   ├── src/
+│   │   ├── assets/
+│   │   ├── components/
+│   │   ├── layouts/
+│   │   ├── pages/
+│   │   │   ├── Dashboard/
+│   │   │   ├── Authentication/
+│   │   │   ├── Workspaces/
+│   │   │   ├── DataUpload/
+│   │   │   ├── DataCleaning/
+│   │   │   ├── DataProfiling/
+│   │   │   ├── EDA/
+│   │   │   ├── AIChat/
+│   │   │   ├── SQLStudio/
+│   │   │   ├── Visualization/
+│   │   │   ├── AutoML/
+│   │   │   ├── Forecasting/
+│   │   │   ├── RealTime/
+│   │   │   ├── Reports/
+│   │   │   └── Settings/
+│   │   ├── services/
+│   │   ├── hooks/
+│   │   ├── store/
+│   │   ├── types/
+│   │   └── App.tsx
+│   ├── package.json
+│   └── Dockerfile
+│
+├── backend/
+│   ├── app/
+│   │   ├── main.py
+│   │   ├── api/
+│   │   │   └── v1/
+│   │   │       ├── auth.py
+│   │   │       ├── datasets.py
+│   │   │       ├── cleaning.py
+│   │   │       ├── analytics.py
+│   │   │       ├── chat.py
+│   │   │       ├── sql.py
+│   │   │       ├── models.py
+│   │   │       ├── streaming.py
+│   │   │       └── reports.py
+│   │   ├── core/
+│   │   │   ├── config.py
+│   │   │   ├── security.py
+│   │   │   └── logging.py
+│   │   ├── database/
+│   │   ├── schemas/
+│   │   ├── services/
+│   │   ├── repositories/
+│   │   ├── workers/
+│   │   └── utils/
+│   ├── migrations/
+│   ├── requirements.txt
+│   └── Dockerfile
+│
+├── ai_engine/
+│   ├── agents/
+│   │   ├── supervisor.py
+│   │   ├── cleaning_agent.py
+│   │   ├── eda_agent.py
+│   │   ├── sql_agent.py
+│   │   ├── visualization_agent.py
+│   │   ├── ml_agent.py
+│   │   ├── validation_agent.py
+│   │   └── report_agent.py
+│   ├── providers/
+│   │   ├── openai_provider.py
+│   │   ├── gemini_provider.py
+│   │   └── ollama_provider.py
+│   ├── prompts/
+│   ├── workflows/
+│   ├── tools/
+│   ├── guardrails/
+│   └── rag/
+│
+├── data_engineering/
+│   ├── ingestion/
+│   │   ├── file_ingestion.py
+│   │   ├── api_ingestion.py
+│   │   └── database_ingestion.py
+│   ├── processing/
+│   ├── transformations/
+│   ├── validation/
+│   ├── kafka/
+│   │   ├── producer.py
+│   │   └── consumer.py
+│   ├── spark/
+│   ├── airflow/
+│   │   └── dags/
+│   └── storage/
+│
+├── machine_learning/
+│   ├── preprocessing/
+│   ├── feature_engineering/
+│   ├── classification/
+│   ├── regression/
+│   ├── clustering/
+│   ├── forecasting/
+│   ├── deep_learning/
+│   ├── automl/
+│   ├── evaluation/
+│   ├── explainability/
+│   └── prediction/
+│
+├── mlops/
+│   ├── tracking/
+│   ├── registry/
+│   ├── monitoring/
+│   └── retraining/
+│
+├── data/
+│   ├── bronze/
+│   ├── silver/
+│   ├── gold/
+│   ├── sample/
+│   └── temporary/
+│
+├── infrastructure/
+│   ├── nginx/
+│   ├── postgres/
+│   ├── kafka/
+│   ├── prometheus/
+│   └── grafana/
+│
+├── notebooks/
+├── reports/
+├── scripts/
+├── tests/
+│   ├── unit/
+│   ├── integration/
+│   ├── performance/
+│   └── end_to_end/
+│
+├── docs/
+│   ├── architecture.md
+│   ├── installation.md
+│   ├── api_documentation.md
+│   └── user_guide.md
+│
+├── .github/
+│   └── workflows/
+│       ├── ci.yml
+│       └── deployment.yml
+│
+├── .env.example
+├── .gitignore
+├── docker-compose.yml
+├── pyproject.toml
+├── README.md
+└── LICENSE

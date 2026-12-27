@@ -1,0 +1,192 @@
+.eda {
+  margin-top: 22px;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.edaStats,
+.edaGrid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.edaStats {
+  margin: 16px 0 10px;
+}
+.edaStats > div {
+  padding: 16px 19px;
+  border-radius: 14px;
+  background: white;
+  border: 1px solid #e1e3f0;
+  color: #656480;
+}
+.edaStats strong {
+  display: block;
+  font-size: 25px;
+  color: #212044;
+}
+.edaStats > div:first-child {
+  background: #292450;
+  color: #c5c2e1;
+}
+.edaStats > div:first-child strong {
+  color: white;
+}
+.eda .scope {
+  color: #595779;
+  font-size: 13px;
+  line-height: 1.65;
+}
+.eda .scope strong {
+  color: #4932ad;
+}
+.eda .edaInsights {
+  background: #eeebff;
+  border-color: #ded6ff;
+  padding-block: 16px;
+}
+.eda ul {
+  margin: 8px 0 0;
+  padding-left: 21px;
+}
+.eda li {
+  margin-top: 4px;
+}
+.edaGrid {
+  grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+  scroll-margin-top: 10px;
+}
+.edaGrid section > svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin: 10px auto;
+}
+.eda .grid {
+  stroke: #dedff0;
+  stroke-dasharray: 3 4;
+}
+.eda svg text {
+  fill: #555573;
+  font-size: 12px;
+}
+.eda circle:hover,
+.eda rect:hover {
+  fill: #d45634;
+  fill-opacity: 1;
+}
+.eda .choices {
+  display: grid;
+  gap: 7px;
+  max-height: 212px;
+  overflow: auto;
+  padding: 1px;
+  margin-top: 14px;
+}
+.eda button {
+  text-align: left;
+  white-space: normal;
+}
+.eda button[aria-pressed="true"] {
+  background: #ede9ff;
+  border-color: #c8beff;
+  color: #4e31be;
+}
+.eda dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.eda dt {
+  color: #676786;
+  font-size: 12px;
+}
+.eda dd {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+.eda .matrix td {
+  text-align: center;
+  padding: 4px;
+}
+.eda .matrix button {
+  display: block;
+  text-align: center;
+  border: none;
+  width: 100%;
+  min-width: 55px;
+}
+.eda .scroll {
+  max-height: 490px;
+}
+.eda td,
+.eda th {
+  max-width: 180px;
+  white-space: normal;
+  text-align: right;
+}
+.eda td:first-child,
+.eda th:first-child {
+  text-align: left;
+}
+.eda td button {
+  padding: 8px;
+}
+.eda details {
+  margin-top: 10px;
+}
+.eda summary {
+  color: #533bb1;
+  cursor: pointer;
+  font-weight: 600;
+}
+.eda pre {
+  background: #f5f6fc;
+  border-radius: 12px;
+  max-height: 220px;
+  overflow: auto;
+  padding: 16px;
+}
+.eda label {
+  display: block;
+  margin: 12px 0;
+}
+.eda .eda-bars > div {
+  display: grid;
+  grid-template-columns: 27% 1fr auto;
+  gap: 12px;
+  align-items: center;
+  margin: 16px 0;
+}
+.eda-bars > div > div {
+  background: #eeebf8;
+  border-radius: 10px;
+  height: 12px;
+}
+.eda-bars > div > div > div {
+  background: #7857e7;
+  border-radius: 10px;
+  height: 100%;
+}
+.eda-bars span {
+  white-space: pre-wrap;
+  font-size: 13px;
+}
+@media (max-width: 820px) {
+  .edaStats {
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+  }
+  .edaStats > div {
+    padding: 12px;
+  }
+  .edaStats strong {
+    font-size: 21px;
+  }
+  .edaGrid {
+    display: block;
+  }
+  .eda svg text {
+    font-size: 15px;
+  }
+}

@@ -1,0 +1,17 @@
+Customer,City,OrderDate,Quantity,Sales
+A01,Hyderabad,31/01/2025,2,1200
+A01,Hyderbad,31/01/2025,2,1200
+A02,Pune,05-02-2025,3,1700
+A02,Pune,05-02-2025,3,1700
+A03,Chennai,12/02/2025,,1600
+A04,Delhi,18-02-2025,1,1000
+A05,Bengaluru,20/02/2025,4,2200
+A06,Hyderabad,25/02/2025,2,1150
+A07,Hyderabad,28/02/2025,2,1300
+A08,Chennai,02/03/2025,3,1500
+A09,Hyderabad,04-03-2025,4,2400
+A10,,11/03/2025,1,950
+A11," Pune ",17/03/2025,2,1100
+A12,Delhi,invalid,5,95000
+A13,Hyderabad,24/03/2025,3,1700
+A14,Chennai,29/03/2025,1,
