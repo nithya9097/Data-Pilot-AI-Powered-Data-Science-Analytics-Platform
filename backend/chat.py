@@ -217,6 +217,18 @@ def request_plan(payload):
             response = client.post(
                 ENDPOINT, json=payload, headers={"Authorization": "Bearer " + secret}
             )
+            if response.status_code == 400 and len(response.content) <= 16000:
+                body = response.json()
+                error = body.get("error") if isinstance(body, dict) else None
+                if isinstance(error, dict) and error.get("code") == "json_validate_failed":
+                    generated = error.get("failed_generation")
+                    if isinstance(generated, str) and len(generated) <= 12000:
+                        candidate = json.loads(generated, object_pairs_hook=unique)
+                        limit = candidate.get("limit") if isinstance(candidate, dict) else None
+                        if isinstance(limit, str) and len(limit) <= 3 and limit.isascii() and limit.isdigit():
+                            candidate["limit"] = int(limit)
+                            return sql.Plan.model_validate(candidate)
+
             response.raise_for_status()
             result = response.json()
         if result["status"] != "completed":

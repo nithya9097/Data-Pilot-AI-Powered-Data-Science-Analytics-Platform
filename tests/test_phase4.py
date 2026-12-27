@@ -391,3 +391,16 @@ class ChatTests(unittest.TestCase):
             self.post.return_value.json.return_value = response
             d = self.call("disclose", dict(text="count rows"))
             self.call("generate", dict(token=d["token"], consent=True), 502)
+    def test_groq_failed_generation_string_limit(self):
+        candidate = dict(BASE, limit="20")
+        body = {"error": {"code": "json_validate_failed", "failed_generation": json.dumps(candidate)}}
+        self.post.return_value = httpx.Response(400, json=body, request=httpx.Request("POST", "https://example.test"))
+        d = self.call("disclose", dict(text="total Sales by Region"))
+        r = self.call("generate", dict(token=d["token"], consent=True))
+        self.assertEqual(self.execute(r)["rows"], [["PRIVATE_SOUTH", 130], ["North", 70], [None, None]])
+    def test_groq_rejected_generations_remain_rejected(self):
+        for code, candidate in [("json_validate_failed", dict(BASE, limit="0")), ("json_validate_failed", dict(BASE, limit="20", extra="x")), ("other", dict(BASE, limit="20"))]:
+            body = {"error": {"code": code, "failed_generation": json.dumps(candidate)}}
+            self.post.return_value = httpx.Response(400, json=body, request=httpx.Request("POST", "https://example.test"))
+            d = self.call("disclose", dict(text="total Sales by Region"))
+            self.call("generate", dict(token=d["token"], consent=True), 502)
