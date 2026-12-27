@@ -376,8 +376,11 @@ export default function Cleaning({ id, ai, api, choose, saved }: Props) {
               <button
                 disabled={!ai || !!busy}
                 onClick={() =>
+                  window.confirm(
+                    "Send column names, types, flags and aggregate counts to OpenAI once for cleaning advice? Charges may apply.",
+                  ) &&
                   work("Asking OpenAI…", async () =>
-                    tips((await api(route + "advice", {})).text),
+                    tips((await api(route + "advice", { consent: true })).text),
                   )
                 }
               >

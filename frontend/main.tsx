@@ -18,6 +18,7 @@ import {
 import "./style.css";
 import Cleaning from "./Cleaning";
 import Eda from "./Eda";
+import Chat from "./Chat";
 
 type Dataset = {
   id: string;
@@ -178,7 +179,7 @@ function LiveView() {
     </>
   );
 }
-function Analysis({ d, ai }: { d: Dataset; ai: boolean }) {
+function Analysis({ d, openChat }: { d: Dataset; openChat: () => void }) {
   const nums = d.fields.filter((c) => c.numeric).map((c) => c.name),
     names = d.fields.map((c) => c.name);
   const [op, setOp] = useState(nums.length ? "sum" : "count"),
@@ -192,23 +193,18 @@ function Analysis({ d, ai }: { d: Dataset; ai: boolean }) {
     );
   const [res, setRes] = useState<Answer>(),
     [preview, show] = useState<(string | null)[][]>([]),
-    [q, question] = useState(""),
     [error, fail] = useState(""),
     [busy, wait] = useState(false);
-  async function query(ask = false) {
+  async function query() {
     wait(true);
     fail("");
     setRes(undefined);
     try {
-      const result = await api(
-        (ask ? "ai/" : "summary/") + d.id,
-        ask ? { text: q } : { op, metric: op === "count" ? "" : metric, group },
-      );
-      if (ask) {
-        setOp(result.op);
-        setGroup(result.group);
-        if (result.metric) setMetric(result.metric);
-      }
+      const result = await api("summary/" + d.id, {
+        op,
+        metric: op === "count" ? "" : metric,
+        group,
+      });
       setRes(result);
     } catch (e: any) {
       fail(e.message);
@@ -303,27 +299,15 @@ function Analysis({ d, ai }: { d: Dataset; ai: boolean }) {
             <Sparkles /> Ask DataPilot
           </h2>
           <p>
-            Ask for one calculation across all rows. Filters and forecasts are
-            unavailable here.
+            Ask a question about this version. Review the SQL, filters and
+            limits before running a calculation locally.
           </p>
-          <textarea
-            maxLength={400}
-            value={q}
-            onChange={(e) => question(e.target.value)}
-            placeholder="What are total sales by region?"
-          />
-          <button
-            className="primary"
-            disabled={!ai || busy || q.trim().length < 2}
-            onClick={() => query(true)}
-          >
-            <Send />
-            Ask OpenAI
+          <button className="primary" onClick={openChat}>
+            <Send /> Open chat
           </button>
           <p>
-            {ai
-              ? "Sends your question and column names and types to OpenAI. API charges may apply. Verify the selected operation."
-              : "Optional · Set OPENAI_API_KEY in .env and restart to enable. Local calculations work without a key."}
+            Local mode works offline. Each optional OpenAI request needs your
+            consent.
           </p>
         </section>
       </div>
@@ -359,6 +343,7 @@ function Analysis({ d, ai }: { d: Dataset; ai: boolean }) {
 }
 function App() {
   const [eda, setEda] = useState(false);
+  const [chat, setChat] = useState(false);
   const [cleaning, setCleaning] = useState(false);
   function chooseVersion(key: string) {
     window.localStorage.setItem("dp-phase2-version", key);
@@ -515,8 +500,9 @@ function App() {
                 </div>
                 <div className="p2-tabs">
                   <button
-                    aria-pressed={!cleaning && !eda}
+                    aria-pressed={!cleaning && !eda && !chat}
                     onClick={() => {
+                      setChat(false);
                       setEda(false);
                       setCleaning(false);
                     }}
@@ -524,19 +510,31 @@ function App() {
                     Explore
                   </button>
                   <button
-                    aria-pressed={cleaning && !eda}
+                    aria-pressed={cleaning && !eda && !chat}
                     onClick={() => {
+                      setChat(false);
                       setEda(false);
                       setCleaning(true);
                     }}
                   >
                     Clean & profile
                   </button>
-                  <button aria-pressed={eda} onClick={() => setEda(true)}>
+                  <button
+                    aria-pressed={eda && !chat}
+                    onClick={() => {
+                      setChat(false);
+                      setEda(true);
+                    }}
+                  >
                     EDA & charts
                   </button>
+                  <button aria-pressed={chat} onClick={() => setChat(true)}>
+                    Chat with data
+                  </button>
                 </div>
-                {eda ? (
+                {chat ? (
+                  <Chat key={id} d={d} api={api} ai={!!status?.ai} />
+                ) : eda ? (
                   <Eda key={id} id={id} api={api} ai={!!status?.ai} />
                 ) : cleaning ? (
                   <Cleaning
@@ -548,7 +546,7 @@ function App() {
                     saved={saved}
                   />
                 ) : (
-                  <Analysis d={d} key={id} ai={!!status?.ai} />
+                  <Analysis d={d} key={id} openChat={() => setChat(true)} />
                 )}
               </>
             ) : (

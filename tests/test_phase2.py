@@ -203,7 +203,7 @@ class Cleaning(unittest.TestCase):
         self.assertFalse(list(self.home.glob(".phase2-*")))
 
     def test_advice_privacy(self):
-        self.post(self.root, "advice", {}, 409)
+        self.post(self.root, "advice", {"consent": True}, 409)
         with (
             patch.dict(os.environ, OPENAI_API_KEY="fake-key"),
             patch("backend.phase2.httpx.post") as call,
@@ -213,8 +213,12 @@ class Cleaning(unittest.TestCase):
                     {"content": [dict(type="output_text", text="Review blank cells.")]}
                 ]
             }
+            self.post(self.root, "advice", {}, 422)
+            self.post(self.root, "advice", {"consent": False}, 403)
+            call.assert_not_called()
             self.assertEqual(
-                self.post(self.root, "advice", {})["text"], "Review blank cells."
+                self.post(self.root, "advice", {"consent": True})["text"],
+                "Review blank cells.",
             )
             payload = json.loads(call.call_args.kwargs["json"]["input"])
             self.assertNotIn("sample", payload)
@@ -222,7 +226,7 @@ class Cleaning(unittest.TestCase):
             self.assertNotIn("R10001", str(payload))
             self.assertFalse(call.call_args.kwargs["json"]["store"])
             call.return_value.json.return_value = {}
-            self.post(self.root, "advice", {}, 502)
+            self.post(self.root, "advice", {"consent": True}, 502)
 
     def test_script_replay_and_exports(self):
         key = self.upload('name,qty\n" O\'Brien ",1\n=2+2,3\nBob,\nBob,\n')

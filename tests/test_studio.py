@@ -1,6 +1,5 @@
 """Run from the repository root. All test data is isolated from the user's catalog."""
 
-import json
 import os
 import tempfile
 import unittest
@@ -18,7 +17,7 @@ class TestStudio(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory(prefix="test data ")
         self.addCleanup(temp.cleanup)
-        root = Path(temp.name)
+        root = Path(temp.name).resolve()
         engine = sa.create_engine("sqlite:///" + (root / "catalog.db").as_posix())
         self.addCleanup(engine.dispose)
         self.enterContext(
@@ -92,19 +91,37 @@ class TestStudio(unittest.TestCase):
     def test_plan(self):
         with (
             patch.dict(os.environ, OPENAI_API_KEY="dummy"),
-            patch("backend.providers.httpx.post") as call,
+            patch("backend.chat.request_plan") as call,
         ):
-            plan = {"op": "sum", "metric": "Sales", "group": "Region"}
-            call.return_value.json.return_value = {
-                "output": [
-                    {"content": [{"type": "output_text", "text": json.dumps(plan)}]}
-                ]
-            }
             resp = self.client.post(
                 "/api/ai/" + self.key, json={"text": "sales by region"}
             )
-            self.assertEqual(resp.json()["total"], 200)
-            self.assertNotIn("South", call.call_args.kwargs["json"]["input"])
+            self.assertEqual(resp.status_code, 200)
+            self.assertIn("token", resp.json())
+            self.assertNotIn("South", resp.json()["payload"]["input"])
+            self.assertNotIn("total", resp.json())
+            call.assert_not_called()
+            from backend.chat_sql import Plan
+
+            call.return_value = Plan(
+                op="sum",
+                metric="Sales",
+                group="Region",
+                filters=[],
+                order="desc",
+                limit=20,
+            )
+            route = "/api/chat/" + self.key
+            proposal = self.client.post(
+                route + "/generate", json=dict(token=resp.json()["token"], consent=True)
+            )
+            self.assertEqual(proposal.status_code, 200)
+            result = self.client.post(
+                route + "/execute",
+                json=dict(token=proposal.json()["token"], approved=True),
+            )
+            self.assertEqual(sum(row[1] for row in result.json()["rows"]), 200)
+            call.assert_called_once()
 
     def test_demo(self):
         key = self.client.post("/api/demo").json()["id"]

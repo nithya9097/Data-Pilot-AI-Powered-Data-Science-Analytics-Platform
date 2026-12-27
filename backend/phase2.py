@@ -12,7 +12,7 @@ import httpx
 import sqlalchemy as sa
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import FileResponse, Response
-from pydantic import Field
+from pydantic import Field, StrictBool
 from starlette.background import BackgroundTask
 
 from . import cleaning as jobs
@@ -259,8 +259,14 @@ def save(key: str, body: Token):
         return store.get(uid)
 
 
+class AdviceRequest(jobs.Strict):
+    consent: StrictBool
+
+
 @router.post("/api/clean/{key}/advice")
-def advice(key: str):
+def advice(key: str, body: AdviceRequest):
+    if not body.consent:
+        raise HTTPException(403, "Consent required for this request.")
     secret = os.getenv("OPENAI_API_KEY")
     if not secret:
         raise HTTPException(

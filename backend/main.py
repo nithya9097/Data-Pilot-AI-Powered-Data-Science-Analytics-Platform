@@ -8,7 +8,7 @@ import duckdb
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
@@ -131,20 +131,13 @@ def summarize(key: str, body: Analysis):
     return store.summary(key, **body.model_dump())
 
 
-class Question(BaseModel):
-    text: str = Field(min_length=2, max_length=400)
-
-
-@app.post("/api/ai/{key}")
-def ask(key: str, body: Question):
-    return providers.plan(key, body.text)
-
-
 @app.get("/api/live")
 def live():
     return providers.snapshot()
 
+from .chat import router as chat_router  # noqa: E402
 from .eda import router as eda_router
+app.include_router(chat_router)
 app.include_router(eda_router)
 app.include_router(phase2.router)
 

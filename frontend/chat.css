@@ -1,0 +1,75 @@
+.p4 {
+  overflow-wrap: anywhere;
+}
+.p4 small {
+  letter-spacing: 0.035em;
+}
+.p4 h2 {
+  margin: 10px 0;
+}
+.p4 p {
+  max-width: 80ch;
+  line-height: 1.6;
+}
+.p4 button {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.p4 summary {
+  cursor: pointer;
+  color: #5a3bbb;
+  font-weight: 600;
+  padding: 7px 0;
+}
+.p4 pre,
+.p4-fields {
+  background: #f3f4fb;
+  padding: 16px;
+  border-radius: 10px;
+  white-space: pre-wrap;
+  overflow: auto;
+  max-height: 300px;
+  font:
+    13px/1.65 Consolas,
+    monospace;
+}
+.p4 pre.p4-sql {
+  background: #1e1d37;
+  color: #f4f2ff;
+  max-height: none;
+}
+.p4-compose {
+  background: linear-gradient(150deg, #f6f4ff, white 55%);
+}
+.p4 article {
+  border-top: 1px solid #d9d6ee;
+  padding-top: 16px;
+  margin-top: 22px;
+}
+.p4 textarea {
+  min-height: 84px;
+  line-height: 1.5;
+}
+.p4 [role="alert"] {
+  color: #a41236;
+}
+.p4-history {
+  margin-top: 24px;
+}
+.p4-history h2 {
+  margin-right: auto;
+}
+.p4-answer .scroll {
+  max-height: 360px;
+  margin: 8px 0 12px;
+}
+.p4-answer td:last-child,
+.p4-answer th:last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.p4-answer th {
+  position: sticky;
+  top: 0;
+  background: #f4f3fb;
+}
