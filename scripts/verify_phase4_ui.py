@@ -9,11 +9,20 @@ import time
 from pathlib import Path
 
 import httpx
-from playwright.sync_api import sync_playwright
 
+
+class RetryTemporaryDirectory(tempfile.TemporaryDirectory):
+    def cleanup(self):
+        for attempt in range(20):
+            try:
+                return super().cleanup()
+            except PermissionError:
+                if attempt == 19: raise
+                time.sleep(0.25)
 
 def check():
-    with tempfile.TemporaryDirectory(dir=Path.cwd()) as folder, socket.socket() as sock:
+    from playwright.sync_api import sync_playwright
+    with RetryTemporaryDirectory(dir=Path.cwd()) as folder, socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
         sock.close()

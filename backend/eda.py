@@ -24,7 +24,7 @@ def number(x):
     return float(x) if x is not None and math.isfinite(x) else None
 
 
-def read_block(con, key, block):
+def read_block(con, key, block, reject_long_fields=()):
     """Fix scan order before sampling physical row positions. No user SQL or paths."""
     store.get(key)
     path = str(store.file_for(key))
@@ -39,6 +39,7 @@ def read_block(con, key, block):
     fields = []
     projected = []
     counts = []
+    long_checks = []
     for i, (name, t, *_) in enumerate(schema[block * WIDTH : (block + 1) * WIDTH]):
         c = store.ident(name)
         if t.startswith(
@@ -71,9 +72,13 @@ def read_block(con, key, block):
             valid = f"{c} is not null and not regexp_full_match({v},'\\s*')"
             # Avoid copying long text into the Python sample or disclosing fragments in the UI.
             x = f"case when length({v})>96 then NULL else {v} end"
+            if name in reject_long_fields:
+                long_checks.append(f"({valid} and length({v})>96)")
         fields.append(dict(name=name, type=t, kind=kind))
         counts.append(f"count(*) filter(where {valid})")
         projected.append(f"case when {valid} then {x} end as c{i}")
+    if long_checks:
+        projected.append(f"({' or '.join(long_checks)}) as long_value")
     if not fields:
         return rows, pages, [], []
     totals = con.execute("SELECT " + ",".join(counts) + " FROM eda_input").fetchone()
@@ -87,6 +92,10 @@ def read_block(con, key, block):
         (select row_number() over () - 1 as pos,{",".join(projected)} from eda_input)
         {where} order by pos"""
     data = con.execute(sql, args).fetchall()
+    if long_checks:
+        if any(row[-1] for row in data):
+            raise HTTPException(422, "Selected categorical fields contain values longer than 96 characters in the sample. Clean or choose different fields.")
+        data = [row[:-1] for row in data]
     for f, n in zip(fields, totals):
         f["missing"] = rows - n
     return rows, pages, fields, data

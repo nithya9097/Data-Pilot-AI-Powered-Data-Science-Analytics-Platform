@@ -34,7 +34,7 @@ def parse(raw):
 
 def numeric(s):
     vals = s.dropna()
-    if vals.empty or vals.str.strip().str.match(r'^[+-]?0\d').any():
+    if vals.empty or vals.astype(str).str.strip().str.match(r'^[+-]?0\d').any():
         return False
     numbers = pd.to_numeric(vals, errors='coerce')
     return bool(np.isfinite(numbers).all() and numbers.abs().max() < 1e100)

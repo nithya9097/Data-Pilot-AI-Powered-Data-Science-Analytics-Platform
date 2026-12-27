@@ -140,6 +140,9 @@ from .eda import router as eda_router
 app.include_router(chat_router)
 app.include_router(eda_router)
 app.include_router(phase2.router)
+from .ml import router as ml_router
+app.include_router(ml_router)
+
 
 app.mount(
     "/studio",
