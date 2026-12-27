@@ -51,7 +51,7 @@ uvicorn.run(app,host="127.0.0.1",port=int(sys.argv[1]),log_level="warning")
                         url + "/studio/", trust_env=False, timeout=2
                     ).raise_for_status()
                     break
-                except httpx.ConnectError:
+                except (httpx.ConnectError, httpx.ConnectTimeout):
                     time.sleep(1)
             with sync_playwright() as pw:
                 browser = pw.chromium.launch(
@@ -128,7 +128,10 @@ uvicorn.run(app,host="127.0.0.1",port=int(sys.argv[1]),log_level="warning")
                     "PASS - local query, mocked AI, consent, approval, cancellation, desktop and mobile, history and dataset switch."
                 )
         finally:
-            server.terminate()
+            if os.name == "nt" and server.poll() is None:
+                subprocess.run([str(Path(os.environ["SystemRoot"]) / "System32" / "taskkill.exe"), "/PID", str(server.pid), "/T", "/F"], check=True, stdout=subprocess.DEVNULL)
+            else:
+                server.terminate()
             server.wait()
 
 
