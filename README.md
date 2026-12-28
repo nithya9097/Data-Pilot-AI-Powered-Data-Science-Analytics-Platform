@@ -1,10 +1,30 @@
 # DataPilot AI
 
-**V2 preview** · [Phase 1 installation and Git guide](PHASE1.md). Run Start_DataPilot_v2.bat to explore the persistent dataset studio or open the live Citi Bike dashboard. The instructions below cover Classic v1.
+## V2 Studio (alpha)
+
+DataPilot AI includes a FastAPI backend and React/Vite Studio for persistent datasets, exploration, versioned cleaning, chat, model comparison and reports. Classic v1 is the earlier in-memory CSV workflow described below.
+
+On Windows, run `Start_DataPilot_v2.bat` and open http://127.0.0.1:8765/studio/ when ready. The launcher creates `.venv2` and installs backend dependencies on first run; if the frontend build is missing, it also needs Node.js 22.12+ and npm. See [PHASE1.md](PHASE1.md) for setup details.
+
+V2 stores its local catalog and dataset files under `.datapilot` by default; `DATAPILOT_HOME` changes that location. The default catalog is SQLite; `DATABASE_URL` can select PostgreSQL. See `.env.example` for optional configuration and keep real secrets out of Git. Back up the catalog and dataset files together.
+
+Phase guides: [PHASE1](PHASE1.md), [PHASE2](PHASE2.md), [PHASE3](PHASE3.md), [PHASE4](PHASE4.md), [PHASE6](PHASE6.md), [PHASE7](PHASE7.md) and [PHASE8 deployment status](PHASE8.md).
+
+## Review notes (2026-12-28)
+
+Staging PostgreSQL connectivity remains unresolved: the App Service TCP test to port 5432 timed out again after the approved firewall correction. The actual outbound source IP and database authentication remain unverified. See [PHASE8.md](PHASE8.md) for status and context.
+
+VS Code reports TS2882 on the `./eda.css` import in `frontend/Eda.tsx:8`; the CSS file exists. This is an editor diagnostic, not a confirmed build failure. The local CLI type-check could not run because `node` was not found on the review terminal's PATH.
+
+An attempted `test_phase5.py` run in the existing `.venv` exited with code 1 after OpenBLAS memory allocation errors, before a unittest result was produced. The test uses synthetic temporary data; this does not establish a dataset defect.
+
+Scope: this review sampled the documentation, launcher, storage, frontend configuration and tests. No full test suite, new frontend build or end-to-end staging run was performed in this review.
+
+## Classic v1
 
 A local Python project for exploring a CSV, cleaning a working copy, asking numerical questions and comparing machine learning models. The example asks whether a retailer can anticipate returns after an order is delivered.
 
-## Windows quick start
+### Windows quick start
 
 1. Extract the entire ZIP to a normal folder such as Documents. Keep the files together.
 2. Use 64-bit Python. Python 3.12 is the tested interpreter. If you already have a newer version, try it first. The launcher prefers 3.12 if the Windows Python launcher can find it.
@@ -25,7 +45,7 @@ This avoids PowerShell activation and keeps the packages separate from Anaconda.
 
 On Linux or macOS run `python3 -m venv .venv`, then `.venv/bin/python -m pip install -r backend/requirements.txt` and `.venv/bin/python -m backend.app.main`.
 
-## A ten-minute walkthrough
+### A ten-minute walkthrough
 
 1. **Overview** opens 1,487 synthetic order records. Check the 36 blank cells and 12 duplicate rows. The raw sum of Sales is ₹3,600,436.84. Change the grouping field from Region to Category to compare product categories.
 2. **Data quality** → select only **Remove exact duplicate rows** → **Apply selected steps**. The row count becomes 1,475. This assumes identical rows are duplicate imports. In a dataset without order IDs two identical rows could represent separate purchases.
@@ -35,7 +55,7 @@ On Linux or macOS run `python3 -m venv .venv`, then `.venv/bin/python -m pip ins
 6. For a regression exercise choose **Profit** and use **Sales** and **Category** as predictors. Compare the mean absolute error with the median baseline. Avoid predictors that directly encode the answer.
 7. **Import CSV** to repeat the analysis on your own data. Export first. Reloading the page resets the view to the sample.
 
-## How the AI works
+### How the AI works
 
 - The model lab fits real scikit-learn models locally. Classification compares logistic regression and a random forest with a majority-class baseline. Regression compares ridge regression and a random forest with a median baseline.
 - Training starts with the original CSV to avoid learning imputation values from the test set. It removes exact duplicates and rows without a target, then uses a fixed random 80/20 split. Classification uses stratification. The training partition supplies medians, modes, scaling and one-hot category mappings.
@@ -44,7 +64,7 @@ On Linux or macOS run `python3 -m venv .venv`, then `.venv/bin/python -m pip ins
 - Optional language support uses an installed Ollama model. Start Ollama, run `ollama list` and choose a locally installed text model that supports structured output. Choose **Ask DataPilot → Local Ollama** and type the exact installed name. Try "Which region leads in total sales?" DataPilot sends the question and column names to the local Ollama service on port 11434. Use a local model and avoid sensitive names and questions. Verify the interpretation because the model can misunderstand. Only a validated aggregation plan is accepted. Pandas computes the values. Generated code is never executed.
 - The supplied automated Ollama test simulates a response. See [Ollama structured outputs](https://docs.ollama.com/capabilities/structured-outputs) for the API pattern.
 
-## Limits and interpretation
+### Limits and interpretation
 
 - Use trusted UTF-8 comma-separated input with a header, up to 8 MiB, 50,000 rows, 80 columns and 500,000 cells. Only empty or whitespace-only fields count as missing. Columns with leading zero codes stay text. Normalize currency signs and thousands separators before import.
 - The line plot shows up to 24 groups in key order. Prefer ISO dates or sortable fields for trends. The ranking shows up to six groups. The question view shows up to ten. Bars encode absolute magnitude and negative values appear in red. Summary values cover the whole working copy. Display values are rounded. Preview text may be truncated.
@@ -52,9 +72,9 @@ On Linux or macOS run `python3 -m venv .venv`, then `.venv/bin/python -m pip ins
 - Model lab needs at least 40 usable rows, one to 25 predictors and at most 100 training categories per text predictor. Classification needs 2–20 classes with at least five rows each. Above 10,000 usable rows it draws a reproducible sample. Use independent records. Time series and repeated entities need different validation designs. Choosing a winner on this holdout calls for another independent evaluation before deployment.
 - Single-user learning project. Keep the server on loopback. It has no accounts or persistent project store. Original data for up to five recent imports stays in memory until replaced or the process stops. Models are discarded after scoring. Private data and virtual environments should stay out of Git.
 
-## Code map
+### Code map
 
-The files below implement the current local app. Other directories are placeholders for the proposed layout, not implemented services. The synthetic sample is in data/sample/retail_orders.csv.
+The files below implement Classic v1. V2 uses `backend/main.py`, `backend/store.py` and the Studio in `frontend/`. The synthetic sample is in `data/sample/retail_orders.csv`.
 
 | File | Responsibility |
 |---|---|
@@ -73,7 +93,7 @@ Run the tests from the project directory using the same virtual environment.
 .\.venv\Scripts\python.exe -m unittest discover -s tests/integration -v
 ```
 
-## Next engineering milestones
+### Next engineering milestones
 
 1. Add a transaction-level audit log and per-column cleaning policies. Test whether missing regions affect rankings.
 2. Add group and time-aware validation, cross-validation on training data and a separate final test set. Compare classification thresholds using business costs.
@@ -82,6 +102,6 @@ Run the tests from the project directory using the same virtual environment.
 
 The current version supports interactive local analysis. Autonomous multi-agent orchestration, live database connectors and production deployment remain future work.
 
-## Column profile
+### Column profile
 
 Data quality reports missing counts and percentages. Numeric columns also show min, Q1, median, mean, Q3, max and 1.5-IQR flag counts. Quartiles use pandas' default linear interpolation; flags do not remove values. Blank or nonnumeric columns omit numeric statistics. Scroll the table horizontally to see all columns.

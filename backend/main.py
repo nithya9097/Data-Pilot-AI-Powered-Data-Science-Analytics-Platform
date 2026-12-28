@@ -26,9 +26,12 @@ async def lifespan(app):
     store.db.dispose()
 
 
+azure_host = os.getenv("WEBSITE_HOSTNAME", "").strip().lower()
+allowed_hosts = ["127.0.0.1", "localhost", "testserver"]
+allowed_hosts += [azure_host] if azure_host.endswith(".azurewebsites.net") and "*" not in azure_host else []
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 app.add_middleware(
-    TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"]
+    TrustedHostMiddleware, allowed_hosts=allowed_hosts
 )
 
 

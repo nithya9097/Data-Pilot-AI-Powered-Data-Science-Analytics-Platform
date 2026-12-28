@@ -1,4 +1,5 @@
 """Single-user, loopback-only DataPilot server."""
+import os
 import secrets
 import threading
 import webbrowser
@@ -16,7 +17,10 @@ from backend.app.services.models import train
 
 ROOT=Path(__file__).resolve().parents[2]
 app=FastAPI(docs_url=None,redoc_url=None,openapi_url=None)
-app.add_middleware(TrustedHostMiddleware,allowed_hosts=['127.0.0.1','localhost','testserver'])
+azure_host = os.getenv("WEBSITE_HOSTNAME", "").strip().lower()
+allowed_hosts = ["127.0.0.1", "localhost", "testserver"]
+allowed_hosts += [azure_host] if azure_host.endswith(".azurewebsites.net") and "*" not in azure_host else []
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=allowed_hosts)
 app.mount('/ui',StaticFiles(directory=ROOT/'frontend'/'public'),name='ui')
 datasets={}
 lock=threading.Lock()
