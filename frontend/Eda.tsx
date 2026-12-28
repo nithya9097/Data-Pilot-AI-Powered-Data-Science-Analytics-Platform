@@ -771,6 +771,29 @@ export default function Eda({
     [page, go] = useState(0),
     [error, fail] = useState(""),
     [retry, refresh] = useState(0);
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState("");
+  async function downloadReport(format: "pdf" | "xlsx") {
+    setExporting(true);
+    setExportError("");
+    try {
+      const response = await fetch(
+        "/api/reports/" + encodeURIComponent(id) + "/" + format + "?page=" + page,
+        { headers: { "X-DataPilot": "local" } },
+      );
+      if (!response.ok) throw new Error("Report download failed");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(await response.blob());
+      a.download = "eda-page-" + (page + 1) + "." + format;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    } catch {
+      setExportError("Report download failed. Please retry.");
+    } finally {
+      setExporting(false);
+    }
+  }
+
   useEffect(() => {
     let live = true;
     set(undefined);
@@ -797,6 +820,13 @@ export default function Eda({
         <section role="status">Analyzing this saved version locally…</section>
       ) : (
         <>
+          <div className="row">
+            <span>Export current field page (sampled)</span>
+            <button type="button" disabled={exporting} onClick={() => downloadReport("pdf")}>Download PDF</button>
+            <button type="button" disabled={exporting} onClick={() => downloadReport("xlsx")}>Download Excel</button>
+          </div>
+          {exporting && <p role="status">Preparing report...</p>}
+          {exportError && <p role="alert">{exportError}</p>}
           {p.pages > 1 && (
             <div className="row">
               <button disabled={!page} onClick={() => go(page - 1)}>

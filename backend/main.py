@@ -142,6 +142,9 @@ app.include_router(eda_router)
 app.include_router(phase2.router)
 from .ml import router as ml_router
 app.include_router(ml_router)
+from .reports import router as reports_router
+app.include_router(reports_router)
+
 
 
 app.mount(
