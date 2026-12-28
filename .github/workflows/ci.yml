@@ -1,0 +1,29 @@
+name: CI
+on: [push, pull_request]
+permissions: {contents: read}
+jobs:
+    verify:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            -
+                uses: actions/setup-python@v5
+                with:
+                    python-version: '3.12'
+            - run: python -m pip install -r backend/requirements.txt
+            - run: python -m pip install -r backend/mlflow.txt
+            - run: python -m unittest discover -s tests -p 'test_phase*.py'
+            - run: python -m unittest discover -s tests -p 'test_studio.py'
+            -
+                uses: actions/setup-node@v4
+                with:
+                    node-version: '22'
+            - run: cd frontend && npm ci && npm run build
+            - run: docker build -t datapilot-ci .
+            - run: |
+                docker run -d --name datapilot-ci -p 127.0.0.1:8000:8000 datapilot-ci
+                for i in $(seq 1 30); do curl -fsS http://localhost:8000/studio/ > /dev/null && break; sleep 2; done
+                curl -fsS http://localhost:8000/studio/ > /dev/null
+            -
+                if: always()
+                run: docker logs datapilot-ci || true

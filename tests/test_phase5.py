@@ -45,6 +45,16 @@ class MlTests(unittest.TestCase):
                 self.assertAlmostEqual(next(s[1] for s in scores if s[0] == "Majority baseline"), 0.5)
             else:
                 self.assertLess(next(s[1] for s in scores if s[0] == "Ridge regression"), 2)
+
+    def test_regression_scores_follow_target_scale(self):
+        doubled = self.compare("regression", "y", ["x"])
+        original = self.compare("regression", "x", ["y"])
+        self.assertEqual((doubled.status_code, original.status_code), (200, 200))
+        doubled_mae = next(s[1] for s in doubled.json()["scores"] if s[0] == "Ridge regression")
+        original_mae = next(s[1] for s in original.json()["scores"] if s[0] == "Ridge regression")
+        self.assertGreater(original_mae, 0)
+        self.assertAlmostEqual(doubled_mae, 2 * original_mae, places=6)
+
     def test_rejects_invalid_requests(self):
         cases = [
             ("missing", ["x"], {}),

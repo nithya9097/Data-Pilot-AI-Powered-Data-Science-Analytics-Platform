@@ -1,7 +1,7 @@
 """Local, bounded model comparison for a Studio dataset version."""
 
 from typing import Literal
-import pandas as pd; from fastapi import APIRouter, HTTPException; from pydantic import BaseModel, ConfigDict, Field
+import pandas as pd; from fastapi import APIRouter, HTTPException; from pydantic import BaseModel, ConfigDict, Field; from .tracking import track
 from . import eda, store; from .app.services.models import train
 router = APIRouter(prefix="/api/ml")
 class CompareRequest(BaseModel):
@@ -26,5 +26,5 @@ def compare(key: str, req: CompareRequest):
         result = train(df, req.target, req.features, req.task)
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
-    result.update(dataset_rows=rows, sampled_rows=len(data), field_page=req.page, field_pages=pages)
+    result.update(dataset_rows=rows, sampled_rows=len(data), field_page=req.page, field_pages=pages); track(result, store.HOME)
     return result

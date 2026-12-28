@@ -1,0 +1,14 @@
+services:
+    app:
+        build:
+            context: .
+            args:
+                INSTALL_MLFLOW: "${INSTALL_MLFLOW:-false}"
+        environment:
+            DATAPILOT_MLFLOW: "${DATAPILOT_MLFLOW:-0}"
+        ports:
+            - "127.0.0.1:8000:8000"
+        volumes:
+            - "datapilot_data:/data"
+volumes:
+    datapilot_data: {}
